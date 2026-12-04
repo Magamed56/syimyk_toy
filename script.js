@@ -120,6 +120,10 @@
   } else { $$(".reveal").forEach((el) => el.classList.add("in")); }
 
   /* ---------- Жооп / Ответ гостя ---------- */
+  function recordSheet(payload) {
+    return fetch(C.googleScriptUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+      .then(() => true).catch(() => false);
+  }
   async function sendTelegram(text) {
     const tg = C.telegram || {}; if (!tg.token || !tg.chatId) return false;
     const ids = String(tg.chatId).split(/[,\s]+/).filter(Boolean);
@@ -149,6 +153,16 @@
       `🕒 ${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`].filter(Boolean).join("\n");
     const answer = { name, attend, guests, wish };
 
+    // Google Таблица (Apps Script, как у Нурмухаммеда): гость изменил ответ — обновляется его строка
+    if (C.googleScriptUrl) {
+      submitBtn.disabled = true; note.textContent = t("sending");
+      const ok = await recordSheet({ name, rsvp: attend, rsvpLabel: attend === "no" ? "Келе албаймын" : "Келемин", guests, wish,
+        changed, prevName: lastAnswer ? lastAnswer.name : "", timestamp: d.toISOString() });
+      if (C.telegram && C.telegram.token && C.telegram.chatId) sendTelegram(text);
+      submitBtn.disabled = false;
+      if (ok) { showSuccess(answer); return; }
+      note.textContent = t("fail"); return;
+    }
     if (C.telegram && C.telegram.token && C.telegram.chatId) {
       submitBtn.disabled = true; note.textContent = t("sending");
       const ok = await sendTelegram(text);
