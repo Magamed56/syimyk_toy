@@ -26,7 +26,7 @@ window.TOY = {
 
   // Жооптор кайда келет / Куда приходят ответы гостей
   // 1) Google Таблица: URL веб-приложения Apps Script (…/exec) — README, файл google-apps-script.js
-  googleScriptUrl: "",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbyuSX3lZIeowCLKOk4EpL3gUIHeLeziZ_LovJuCCqL-cP3_tgzzaU8TFNd3rSa6F8d4IQ/exec",   // таблица «Той — Сыймык & Эльнура — жооптор»
   // 2) Telegram: бот токени жана чат id (README) — ответ приходит сам
   telegram: { token: "", chatId: "" },
   // 3) WhatsApp номер, только цифры с кодом страны: 996XXXXXXXXX — гость сам жмёт «Отправить»
