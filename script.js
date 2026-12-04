@@ -4,18 +4,19 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const pad = (n) => String(n).padStart(2, "0");
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   /* ---------- Тексттер / Тексты ---------- */
   const T = {
     ky: {
-      coverKicker: "Үйлөнүү тойго чакыруу", open: "Чакырууну ачуу", wedding: "Үйлөнүү той",
-      at: "Саат", noDate: "ДД · ММ · ГГГГ",
-      cdD: "күн", cdH: "саат", cdM: "мүнөт", cdS: "секунд", started: "Той башталды!",
+      coverKicker: "Үйлөнүү тойго чакыруу", tapHint: "Чакырууну ачуу үчүн басыңыз", wedding: "Үйлөнүү той",
+      at: "Саат", cdD: "күн", cdH: "саат", cdM: "мүнөт", cdS: "секунд", started: "Той башталды!", left: "Тойго чейин калды",
       dear: "Урматтуу коноктор!", dearG: "Урматтуу {g}!",
       inviteText: "Сиздерди балдарыбыз {groom} менен {brideGen} үйлөнүү тоюна арналган салтанаттуу кечебизге чын жүрөктөн чакырабыз. Келип, кубанычыбызды бөлүшүп, жаш үй-бүлөгө ак батаңыздарды бериңиздер!",
-      addr: "Дарегибиз", map: "Картадан көрүү", cal: "Календарга кошуу",
-      hosts: "Урматтоо менен той ээлери",
-      rsvpTitle: "Келесизби?", rsvpText: "Жообуңузду алдын ала билдирип коюңуз",
+      dateKicker: "Той күнү", addr: "Дарегибиз", map: "Картадан көрүү", cal: "Календарга кошуу",
+      hosts: "Урматтоо менен той ээлери", cta: "Жооп берүү",
+      rsvpTitle: "Тойго келесизби?", rsvpText: "Жообуңузду алдын ала билдирип коюңуз",
       fName: "Аты-жөнүңүз", fAttend: "Келесизби?", yes: "Келем", no: "Келе албайм",
       fGuests: "Канча киши болосуздар?", fWish: "Каалооңуз (милдеттүү эмес)", send: "Жөнөтүү",
       sending: "Жөнөтүлүүдө…", needName: "Атыңызды жазыңыз", fail: "Жөнөтүлгөн жок. Интернетти текшерип, кайра басыңыз.",
@@ -23,15 +24,18 @@
       thanks: "Рахмат!", thanksName: "Рахмат, {name}!", yourAnswer: "Жообуңуз", people: "киши",
       change: "Жоопту өзгөртүү", bye: "Сиздерди чыдамсыздык менен күтөбүз!",
       wa: "Сыймык & Эльнуранын тоюна жооп", waName: "Аты", waAnswer: "Жооп",
+      months: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
+      dows: ["Дш", "Шш", "Шр", "Бш", "Жм", "Иш", "Жк"],
+      days: ["жекшемби", "дүйшөмбү", "шейшемби", "шаршемби", "бейшемби", "жума", "ишемби"],
+      dateTitle: (d, m) => `${d}-${m}`, dateSub: (y, wd) => `${y}-жыл · ${wd}`,
     },
     ru: {
-      coverKicker: "Приглашение на свадьбу", open: "Открыть приглашение", wedding: "Свадьба",
-      at: "В", noDate: "ДД · ММ · ГГГГ",
-      cdD: "дней", cdH: "часов", cdM: "минут", cdS: "секунд", started: "Торжество началось!",
+      coverKicker: "Приглашение на свадьбу", tapHint: "Нажмите, чтобы открыть приглашение", wedding: "Свадьба",
+      at: "В", cdD: "дней", cdH: "часов", cdM: "минут", cdS: "секунд", started: "Торжество началось!", left: "До торжества осталось",
       dear: "Дорогие гости!", dearG: "Дорогой гость, {g}!",
       inviteText: "Приглашаем вас на торжественный вечер по случаю свадьбы наших детей — {groom} и {bride}. Приходите разделить с нами радость этого дня и благословить молодую семью!",
-      addr: "Наш адрес", map: "Открыть карту", cal: "В календарь",
-      hosts: "С уважением, хозяева торжества",
+      dateKicker: "День торжества", addr: "Наш адрес", map: "Открыть карту", cal: "В календарь",
+      hosts: "С уважением, хозяева торжества", cta: "Ответить",
       rsvpTitle: "Вы придёте?", rsvpText: "Пожалуйста, сообщите заранее",
       fName: "Ваше имя", fAttend: "Вы придёте?", yes: "Приду", no: "Не смогу",
       fGuests: "Сколько вас будет?", fWish: "Пожелание (необязательно)", send: "Отправить",
@@ -40,6 +44,11 @@
       thanks: "Спасибо!", thanksName: "Спасибо, {name}!", yourAnswer: "Ваш ответ", people: "чел.",
       change: "Изменить ответ", bye: "С нетерпением ждём вас!",
       wa: "Ответ на свадьбу Сыймык & Эльнура", waName: "Имя", waAnswer: "Ответ",
+      months: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
+      monthsGen: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+      dows: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+      days: ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
+      dateTitle: (d, m, mg) => `${d} ${mg}`, dateSub: (y, wd) => `${y} · ${wd}`,
     },
   };
   let LANG = "ky";
@@ -63,61 +72,171 @@
     return "https://calendar.google.com/calendar/render?" + q.toString();
   }
 
+  const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C6 16 1 12.5 1 7.5A5.5 5.5 0 0 1 12 4.6A5.5 5.5 0 0 1 23 7.5C23 12.5 18 16 12 21Z"/></svg>';
+  function buildCalendar() {
+    const grid = $("#cal-grid"); grid.textContent = "";
+    if (!hasDate) { $("#cal").hidden = true; return; }
+    $("#cal-head").textContent = `${t("months")[M - 1]} ${Y}`;
+    t("dows").forEach((d) => { const s = document.createElement("span"); s.className = "dow"; s.textContent = d; grid.appendChild(s); });
+    const offset = (new Date(Y, M - 1, 1).getDay() + 6) % 7, days = new Date(Y, M, 0).getDate();
+    for (let i = 0; i < offset; i++) grid.appendChild(document.createElement("span"));
+    for (let d = 1; d <= days; d++) {
+      const s = document.createElement("span"); s.className = "d" + (d === D ? " is-day" : "");
+      if (d === D) { s.innerHTML = HEART; const n = document.createElement("span"); n.textContent = d; s.appendChild(n); } else s.textContent = d;
+      grid.appendChild(s);
+    }
+  }
+
+  // Текстти сөздөргө бөлүү / Разбить текст на слова для появления
+  function splitWords(el, text) {
+    el.textContent = "";
+    text.split(/\s+/).forEach((w, i) => {
+      const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i); s.textContent = w;
+      el.appendChild(s); el.appendChild(document.createTextNode(" "));
+    });
+  }
+
   function render() {
     document.documentElement.lang = LANG === "ru" ? "ru" : "ky";
     $$("[data-t]").forEach((el) => { el.textContent = fill(t(el.dataset.t)); });
     $$("[data-c]").forEach((el) => { el.textContent = cfg(el.dataset.c) || ""; });
-    $("#mono-g").textContent = (C.groom || "С").charAt(0);
-    $("#mono-b").textContent = (C.bride || "Э").charAt(0);
-    $("#date-text").textContent = hasDate ? `${pad(D)} · ${pad(M)} · ${Y}` : t("noDate");
+    const g0 = (C.groom || "С").charAt(0), b0 = (C.bride || "Э").charAt(0);
+    $$("#mono-g, .mg").forEach((e) => (e.textContent = g0)); $$("#mono-b, .mb").forEach((e) => (e.textContent = b0));
+    $("#cover-names").textContent = `${C.groom} & ${C.bride}`;
+    $("#date-text").textContent = hasDate ? `${pad(D)} · ${pad(M)} · ${Y}` : "";
+    $("#foot-date").textContent = hasDate ? `${pad(D)}.${pad(M)}.${Y}` : "";
     $("#time-text").textContent = `${t("at")} ${C.time || "17:00"}`;
     $("#invite-title").textContent = GUEST ? fill(t("dearG")) : t("dear");
-    $("#invite-text").textContent = fill(t("inviteText"));
+    splitWords($("#invite-text"), fill(t("inviteText")));
+    if (hasDate) {
+      const wd = t("days")[new Date(Y, M - 1, D).getDay()];
+      $("#date-title").textContent = t("dateTitle")(D, t("months")[M - 1], (t("monthsGen") || [])[M - 1]);
+      $("#date-sub").textContent = `${t("dateSub")(Y, wd)} · ${C.time || "17:00"}`;
+    }
+    buildCalendar();
     const sub = [cfg("city"), cfg("address")].filter(Boolean).join(", ");
     $("#place-sub").textContent = sub; $("#place-sub").hidden = !sub;
-    $("#when-text").textContent = `${hasDate ? `${pad(D)}.${pad(M)}.${Y}` : t("noDate")} · ${C.time || "17:00"}`;
+    $("#when-text").textContent = hasDate ? `${pad(D)}.${pad(M)}.${Y} · ${C.time || "17:00"}` : "";
     const map = $("#map-btn"); map.hidden = !C.mapUrl; if (C.mapUrl) map.href = C.mapUrl;
     const cal = $("#cal-btn"); cal.hidden = !hasDate; if (hasDate) cal.href = calendarLink();
     $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
     document.title = `${C.groom} & ${C.bride} — ${t("wedding")}`;
     if (lastAnswer) renderSuccess(lastAnswer);
+    $$(".words").forEach((el) => { if (el.classList.contains("in")) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); } });
   }
   $$(".lang button").forEach((b) => b.addEventListener("click", () => {
     LANG = b.dataset.lang; try { localStorage.setItem("lang", LANG); } catch (e) {} render();
   }));
 
+  // Карта: координаттар боюнча / Встроенная карта по координатам
+  const coords = String(C.coords || "").replace(/\s+/g, "");
+  if (coords) { $("#map").src = `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&z=16&output=embed`; $("#map-box").hidden = false; }
+
   /* ---------- Артка санак / Обратный отсчёт ---------- */
+  function setNum(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } }
   function tick() {
-    if (!START) return;
+    if (!START) { $("#countdown-sec").hidden = true; return; }
     const left = START - Date.now();
     if (left <= 0) { $("#countdown").hidden = true; $("#started").hidden = false; return; }
-    $("#countdown").hidden = false;
     const s = Math.floor(left / 1000);
-    $("#cd-d").textContent = Math.floor(s / 86400);
-    $("#cd-h").textContent = pad(Math.floor(s / 3600) % 24);
-    $("#cd-m").textContent = pad(Math.floor(s / 60) % 60);
-    $("#cd-s").textContent = pad(s % 60);
+    setNum("#cd-d", Math.floor(s / 86400)); setNum("#cd-h", pad(Math.floor(s / 3600) % 24));
+    setNum("#cd-m", pad(Math.floor(s / 60) % 60)); setNum("#cd-s", pad(s % 60));
   }
+
+  /* ---------- Алтын чаң жана учкундар / Золотая пыль и искры (canvas) ---------- */
+  const fx = $("#fx"), ctx = fx.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  const dust = [], sparks = [];
+  function resize() {
+    DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    fx.width = W * DPR; fx.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function seedDust() {
+    const n = Math.round(Math.min(70, (W * H) / 9000));
+    dust.length = 0;
+    for (let i = 0; i < n; i++) dust.push({ x: Math.random() * W, y: Math.random() * H, r: .5 + Math.random() * 1.6, vy: .15 + Math.random() * .45, vx: (Math.random() - .5) * .2, a: Math.random() * Math.PI * 2, s: .01 + Math.random() * .03 });
+  }
+  function burst(x, y, n) {
+    if (REDUCED) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, r: 1 + Math.random() * 2.2, heart: Math.random() < .25 });
+    }
+  }
+  function heartPath(x, y, s) {
+    ctx.beginPath(); ctx.moveTo(x, y + s * .3);
+    ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s);
+    ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3); ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); ctx.fill();
+  }
+  let lastScroll = scrollY, wind = 0;
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    const dy = scrollY - lastScroll; lastScroll = scrollY; wind = wind * .9 + dy * .02;
+    for (const p of dust) {
+      p.y -= p.vy + wind; p.x += p.vx; p.a += p.s;
+      if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } else if (p.y > H + 5) { p.y = -5; }
+      ctx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(p.a));
+      ctx.fillStyle = "#e2cb96"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vy += .12; s.vx *= .98; s.life -= .012;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = s.life; ctx.fillStyle = s.heart ? "#f1e4c4" : "#e2cb96";
+      if (s.heart) heartPath(s.x, s.y, 7 + s.r * 2); else { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  }
+  let raf = 0;
+  resize(); seedDust();
+  addEventListener("resize", () => { resize(); seedDust(); });
+  if (!REDUCED) {
+    raf = requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); });
+  }
+
+  /* ---------- Скролл: параллакс, пайда болуу, баскыч / Параллакс, появление, плавающая кнопка ---------- */
+  let ticking = false;
+  addEventListener("scroll", () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { document.documentElement.style.setProperty("--y", Math.round(scrollY)); updateCta(); ticking = false; });
+  }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+    $$(".reveal, .words, .footer").forEach((el) => io.observe(el));
+  } else { $$(".reveal, .words, .footer").forEach((el) => el.classList.add("in")); }
+
+  const cta = $("#cta");
+  function updateCta() {
+    const r = $("#rsvp").getBoundingClientRect();
+    const show = document.body.classList.contains("opened") && scrollY > innerHeight * .7 && (r.top > innerHeight * .9 || r.bottom < 0);
+    cta.classList.toggle("is-shown", show);
+  }
+  $(".scroll-hint").addEventListener("click", (e) => { e.preventDefault(); $("#invite").scrollIntoView({ behavior: "smooth" }); });
 
   /* ---------- Музыка ---------- */
   const audio = $("#music"), musicBtn = $("#music-btn");
   audio.src = C.music || "assets/music.mp3";
-  audio.volume = 0.6;
+  let fadeT = 0;
+  function fadeTo(target, ms) {
+    clearInterval(fadeT); const from = audio.volume, steps = 20; let i = 0;
+    fadeT = setInterval(() => { i++; audio.volume = Math.max(0, Math.min(1, from + (target - from) * (i / steps))); if (i >= steps) { clearInterval(fadeT); if (target === 0) audio.pause(); } }, ms / steps);
+  }
   const setPlaying = (on) => { musicBtn.classList.toggle("is-playing", on); musicBtn.setAttribute("aria-pressed", String(on)); };
-  const play = () => audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  musicBtn.addEventListener("click", () => { if (audio.paused) play(); else { audio.pause(); setPlaying(false); } });
+  function play() { audio.volume = 0; audio.play().then(() => { setPlaying(true); fadeTo(.6, 1500); }).catch(() => setPlaying(false)); }
+  musicBtn.addEventListener("click", () => { if (audio.paused) play(); else { fadeTo(0, 600); setPlaying(false); } });
 
-  /* ---------- Обложка / Обложка ---------- */
-  $("#open-btn").addEventListener("click", () => {
-    document.body.classList.add("opened"); document.body.classList.remove("locked");
-    window.scrollTo(0, 0); play();
-  });
-
-  /* ---------- Пайда болуу / Появление ---------- */
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
-    $$(".reveal").forEach((el) => io.observe(el));
-  } else { $$(".reveal").forEach((el) => el.classList.add("in")); }
+  /* ---------- Мукаба / Обложка: эшиктер ачылат ---------- */
+  function openInvite() {
+    const cover = $("#cover"); if (cover.classList.contains("is-open")) return;
+    const r = $("#open-btn").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 120);
+    cover.classList.add("is-open"); play();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setTimeout(() => { document.body.classList.add("opened"); document.body.classList.remove("locked"); }, 500);
+    setTimeout(() => cover.classList.add("is-hidden"), 2000);
+  }
+  $("#open-btn").addEventListener("click", openInvite);
 
   /* ---------- Жооп / Ответ гостя ---------- */
   function recordSheet(payload) {
@@ -140,16 +259,15 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = form.name.value.trim();
-    if (!name) { $("#name-field").classList.add("is-error"); note.textContent = t("needName"); form.name.focus(); return; }
-    $("#name-field").classList.remove("is-error");
+    const name = form.name.value.trim(), nameField = $("#name-field");
+    if (!name) { nameField.classList.remove("is-error"); void nameField.offsetWidth; nameField.classList.add("is-error"); note.textContent = t("needName"); form.name.focus(); return; }
+    nameField.classList.remove("is-error");
     const attend = form.attend.value;
     const guests = attend === "no" ? 0 : Number(form.guests.value || 1);
     const wish = (form.wish.value || "").trim().slice(0, 300);
     const changed = !!lastAnswer;
-    const answerKy = attend === "no" ? `❌ ${T.ky.no}` : `✅ ${T.ky.yes} · ${guests} киши`;
     const d = new Date();
-    const text = [changed ? "🔄 Жооп өзгөртүлдү" : "💌 Жаңы жооп", `👤 ${name}`, answerKy, wish ? `💬 ${wish}` : null,
+    const text = [changed ? "🔄 Жооп өзгөртүлдү" : "💌 Жаңы жооп", `👤 ${name}`, attend === "no" ? `❌ ${T.ky.no}` : `✅ ${T.ky.yes} · ${guests} киши`, wish ? `💬 ${wish}` : null,
       `🕒 ${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`].filter(Boolean).join("\n");
     const answer = { name, attend, guests, wish };
 
@@ -174,7 +292,7 @@
     if (wa) {
       const msg = [t("wa"), `${t("waName")}: ${name}`, `${t("waAnswer")}: ${t(attend)}${guests ? " · " + guests + " " + t("people") : ""}`, wish ? `💬 ${wish}` : null].filter(Boolean).join("\n");
       showSuccess(answer);
-      setTimeout(() => { location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`; }, 400);
+      setTimeout(() => { location.href = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`; }, 600);
       return;
     }
     note.textContent = t("noChannel");
@@ -184,21 +302,20 @@
     $("#thanks-title").textContent = a.name ? t("thanksName").replace("{name}", a.name.split(/\s+/)[0]) : t("thanks");
     $("#answer-echo").textContent = `${t("yourAnswer")}: ${t(a.attend)}${a.guests ? " · " + a.guests + " " + t("people") : ""}`;
   }
-  function showSuccess(a) {
+  function showSuccess(a, silent) {
     lastAnswer = a;
     try { localStorage.setItem("rsvp", JSON.stringify(a)); } catch (e) {}
     renderSuccess(a); note.textContent = "";
     form.hidden = true; $("#rsvp-success").hidden = false;
+    if (!silent) { const r = $("#rsvp-success").getBoundingClientRect(); burst(innerWidth / 2, Math.max(60, Math.min(innerHeight - 60, r.top + 40)), 110); }
   }
-  $("#change-btn").addEventListener("click", () => {
-    $("#rsvp-success").hidden = true; form.hidden = false; form.name.focus();
-  });
+  $("#change-btn").addEventListener("click", () => { $("#rsvp-success").hidden = true; form.hidden = false; form.name.focus(); });
   try {
     const saved = JSON.parse(localStorage.getItem("rsvp") || "null");
     if (saved && saved.name) {
-      lastAnswer = saved; form.name.value = saved.name; form.attend.value = saved.attend;
+      form.name.value = saved.name; form.attend.value = saved.attend;
       if (saved.guests) form.guests.value = String(saved.guests); form.wish.value = saved.wish || "";
-      renderSuccess(saved); form.hidden = true; $("#rsvp-success").hidden = false;
+      showSuccess(saved, true);
     }
   } catch (e) {}
   if (GUEST && !form.name.value) form.name.value = GUEST;

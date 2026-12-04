@@ -21,7 +21,9 @@
 <script src="config.js?v=__V__"></script>
 </head>
 <body class="locked">
-<div class="dust" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="orb orb-1" aria-hidden="true"></div>
+<div class="orb orb-2" aria-hidden="true"></div>
 
 <div class="lang" role="group" aria-label="Тил / Язык">
   <button type="button" data-lang="ru" aria-pressed="false">РУ</button>
@@ -29,98 +31,139 @@
 </div>
 
 <button type="button" id="music-btn" class="music-btn" aria-label="Музыка" aria-pressed="false">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  <svg class="note" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </button>
 <audio id="music" loop preload="none"></audio>
 
-<!-- Обложка: басканда ачылат жана музыка башталат / Обложка: по нажатию открывается и включается музыка -->
+<a href="#rsvp" id="cta" class="cta btn btn-gold" data-t="cta">Жооп берүү</a>
+
+<!-- Мукаба: эшиктер ачылат / Обложка: двери открываются, включается музыка -->
 <section id="cover" class="cover">
-  <span class="bird" style="left:12%;top:16%"><svg width="30" height="12" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
-  <span class="bird" style="left:74%;top:22%;animation-delay:-3s"><svg width="24" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+  <div class="door door-l"><div class="door-frame"></div></div>
+  <div class="door door-r"><div class="door-frame"></div></div>
   <div class="cover-in">
-    <div class="monogram glow-box"><span class="script" id="mono-g">С</span><span class="script mono-amp">&amp;</span><span class="script" id="mono-b">Э</span></div>
-    <p class="kicker" data-t="coverKicker">Үйлөнүү тойго чакыруу</p>
-    <button type="button" id="open-btn" class="btn btn-gold" data-t="open">Чакырууну ачуу</button>
+    <p class="kicker cover-kicker" data-t="coverKicker">Үйлөнүү тойго чакыруу</p>
+    <button type="button" id="open-btn" class="seal" aria-label="Чакырууну ачуу">
+      <span class="seal-ring"></span>
+      <span class="seal-in script"><span id="mono-g">С</span><small>&amp;</small><span id="mono-b">Э</span></span>
+    </button>
+    <p class="cover-names script" id="cover-names">Сыймык &amp; Эльнура</p>
+    <p class="cover-hint" data-t="tapHint">Чакырууну ачуу үчүн басыңыз</p>
   </div>
 </section>
 
 <main class="page">
-  <section class="hero">
-    <span class="bird" style="left:6%;top:7%"><svg width="28" height="11" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
-    <span class="bird" style="left:80%;top:10%;animation-delay:-3s"><svg width="24" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
-    <span class="bird" style="left:56%;top:4%;animation-delay:-5s"><svg width="20" height="8" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
-    <div class="arch reveal">
+  <!-- 1. Башкы / Главный экран -->
+  <section class="hero" id="hero">
+    <span class="bird b1"><svg width="30" height="12" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <span class="bird b2"><svg width="24" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <span class="bird b3"><svg width="20" height="8" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <div class="arch parallax" style="--k:-.12">
+      <svg class="arch-line" viewBox="0 0 340 640" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M1 639V170A169 169 0 0 1 339 170V639Z"/>
+        <path pathLength="1" d="M10 630V170A160 160 0 0 1 330 170V630Z"/>
+      </svg>
       <div class="arch-in">
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="15" cy="22" r="10"/><circle cx="25" cy="22" r="10"/><path d="M20 4l3 4-3 3-3-3z"/></svg>
-        <p class="kicker arch-kicker" data-t="wedding">Үйлөнүү той</p>
+        <svg class="rings h-step" style="--d:.9s" width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="15" cy="22" r="10"/><circle cx="25" cy="22" r="10"/><path d="M20 4l3 4-3 3-3-3z"/></svg>
+        <p class="kicker arch-kicker h-step" style="--d:1.1s" data-t="wedding">Үйлөнүү той</p>
         <h1 class="names">
-          <span class="name script glow" data-c="groom">Сыймык</span>
-          <span class="amp script">&amp;</span>
-          <span class="name script glow" data-c="bride">Эльнура</span>
+          <span class="name script glow write" style="--d:1.4s" data-c="groom">Сыймык</span>
+          <span class="amp script h-step" style="--d:2.3s">&amp;</span>
+          <span class="name script glow write" style="--d:2.5s" data-c="bride">Эльнура</span>
         </h1>
-        <p class="date" id="date-text">ДД · ММ · ГГГГ</p>
-        <p class="time" id="time-text">Саат 17:00</p>
-        <div class="countdown" id="countdown" hidden>
-          <div><b id="cd-d">00</b><span data-t="cdD">күн</span></div>
-          <div><b id="cd-h">00</b><span data-t="cdH">саат</span></div>
-          <div><b id="cd-m">00</b><span data-t="cdM">мүнөт</span></div>
-          <div><b id="cd-s">00</b><span data-t="cdS">секунд</span></div>
-        </div>
-        <p class="started" id="started" hidden data-t="started">Той башталды!</p>
+        <p class="date h-step" style="--d:3.3s" id="date-text">26 · 12 · 2026</p>
+        <p class="time h-step" style="--d:3.5s" id="time-text">Саат 17:00</p>
       </div>
     </div>
-    <a href="#invite" class="scroll-hint" aria-label="Ылдый / Вниз"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+    <a href="#invite" class="scroll-hint" aria-label="Ылдый / Вниз"><span class="mouse"><i></i></span></a>
   </section>
 
-  <section class="block reveal" id="invite">
-    <h2 class="title script glow" id="invite-title">Урматтуу коноктор!</h2>
-    <p class="lead" id="invite-text"></p>
-    <svg class="ornament" width="180" height="16" viewBox="0 0 200 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M4 8H86M114 8H196"/><path d="M100 2l5 6-5 6-5-6z"/></svg>
+  <!-- 2. Чакыруу / Приглашение -->
+  <section class="block" id="invite">
+    <svg class="dove-pair reveal zoom" width="86" height="44" viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M4 14C10 6 18 6 24 12C20 12 17 15 16 20C12 16 8 15 4 14Z"/><path d="M60 14C54 6 46 6 40 12C44 12 47 15 48 20C52 16 56 15 60 14Z"/><path class="draw" pathLength="1" d="M32 31C27 27 24 24 24 21a4 4 0 0 1 8-1a4 4 0 0 1 8 1c0 3-3 6-8 10Z"/></svg>
+    <h2 class="title script glow reveal" id="invite-title">Урматтуу коноктор!</h2>
+    <p class="lead words" id="invite-text"></p>
+    <svg class="ornament reveal" width="220" height="22" viewBox="0 0 220 22" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path class="draw" pathLength="1" d="M2 11C40 3 70 19 98 11"/><path class="draw" pathLength="1" d="M110 19C104 14 100 11 100 8a5 5 0 0 1 10-1a5 5 0 0 1 10 1c0 3-4 6-10 11Z"/><path class="draw" pathLength="1" d="M122 11C150 19 180 3 218 11"/></svg>
   </section>
 
-  <section class="block reveal" id="place">
-    <p class="kicker" data-t="addr">Дарегибиз</p>
-    <h2 class="title script glow" data-c="venue">«Жетиген» рестораны</h2>
-    <p class="muted" id="place-sub" hidden></p>
-    <p class="when" id="when-text"></p>
-    <div class="actions">
-      <a class="btn" id="map-btn" target="_blank" rel="noopener" hidden data-t="map">Картадан көрүү</a>
-      <a class="btn" id="cal-btn" target="_blank" rel="noopener" hidden data-t="cal">Календарга кошуу</a>
+  <!-- 3. Той күнү: календарь / Дата -->
+  <section class="block" id="date">
+    <p class="kicker lined reveal" data-t="dateKicker">Той күнү</p>
+    <h2 class="title script glow reveal" id="date-title">26-декабрь</h2>
+    <p class="muted reveal" id="date-sub"></p>
+    <div class="cal reveal zoom" id="cal">
+      <p class="cal-head" id="cal-head">Декабрь 2026</p>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <a class="btn reveal" id="cal-btn" target="_blank" rel="noopener" data-t="cal">Календарга кошуу</a>
+  </section>
+
+  <!-- 4. Калды / Обратный отсчёт -->
+  <section class="band" id="countdown-sec">
+    <p class="kicker lined reveal" data-t="left">Тойго чейин калды</p>
+    <div class="countdown reveal" id="countdown">
+      <div><b id="cd-d">0</b><span data-t="cdD">күн</span></div>
+      <div><b id="cd-h">00</b><span data-t="cdH">саат</span></div>
+      <div><b id="cd-m">00</b><span data-t="cdM">мүнөт</span></div>
+      <div><b id="cd-s">00</b><span data-t="cdS">секунд</span></div>
+    </div>
+    <p class="started" id="started" hidden data-t="started">Той башталды!</p>
+  </section>
+
+  <!-- 5. Дарек / Адрес -->
+  <section class="block" id="place">
+    <p class="kicker lined reveal" data-t="addr">Дарегибиз</p>
+    <h2 class="title script glow reveal" data-c="venue">«Жетиген» рестораны</h2>
+    <p class="muted reveal" id="place-sub" hidden></p>
+    <p class="when reveal" id="when-text"></p>
+    <div class="map reveal zoom" id="map-box" hidden>
+      <iframe id="map" title="Карта" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <a class="btn reveal" id="map-btn" target="_blank" rel="noopener" hidden data-t="map">Картадан көрүү</a>
+  </section>
+
+  <!-- 6. Той ээлери / Хозяева -->
+  <section class="block" id="hosts">
+    <svg class="ornament reveal" width="160" height="16" viewBox="0 0 200 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path class="draw" pathLength="1" d="M4 8H86M114 8H196"/><path class="draw" pathLength="1" d="M100 2l5 6-5 6-5-6z"/></svg>
+    <p class="kicker reveal" data-t="hosts">Урматтоо менен той ээлери</p>
+    <h2 class="title script glow reveal"><span data-c="hostFather">Жылдызбек</span> &amp; <span data-c="hostMother">Айдана</span></h2>
+  </section>
+
+  <!-- 7. Жооп / Ответ гостя -->
+  <section class="block" id="rsvp">
+    <div class="card reveal">
+      <h2 class="title script glow" data-t="rsvpTitle">Тойго келесизби?</h2>
+      <p class="muted" data-t="rsvpText">Жообуңузду алдын ала билдирип коюңуз</p>
+      <form id="rsvp-form" novalidate>
+        <label class="field" id="name-field"><span data-t="fName">Аты-жөнүңүз</span><input name="name" autocomplete="name" maxlength="60" required></label>
+        <fieldset class="choice">
+          <legend class="sr" data-t="fAttend">Келесизби?</legend>
+          <label><input type="radio" name="attend" value="yes" checked><span data-t="yes">Келем</span></label>
+          <label><input type="radio" name="attend" value="no"><span data-t="no">Келе албайм</span></label>
+        </fieldset>
+        <label class="field" id="guests-field"><span data-t="fGuests">Канча киши болосуздар?</span>
+          <select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+        <label class="field"><span data-t="fWish">Каалооңуз (милдеттүү эмес)</span><textarea name="wish" rows="3" maxlength="300"></textarea></label>
+        <button type="submit" class="btn btn-gold" id="rsvp-submit" data-t="send">Жөнөтүү</button>
+        <p class="note" id="form-note" role="status"></p>
+      </form>
+      <div id="rsvp-success" class="success" hidden>
+        <svg class="ok-heart" width="64" height="58" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path pathLength="1" d="M12 21C6 16 1 12.5 1 7.5A5.5 5.5 0 0 1 12 4.6A5.5 5.5 0 0 1 23 7.5C23 12.5 18 16 12 21Z"/></svg>
+        <p class="title script glow" id="thanks-title">Рахмат!</p>
+        <p class="muted" id="answer-echo"></p>
+        <button type="button" class="btn" id="change-btn" data-t="change">Жоопту өзгөртүү</button>
+      </div>
     </div>
   </section>
 
-  <section class="block reveal" id="hosts">
-    <p class="kicker" data-t="hosts">Урматтоо менен той ээлери</p>
-    <h2 class="title script glow"><span data-c="hostFather">Жылдызбек</span> &amp; <span data-c="hostMother">Айдана</span></h2>
-  </section>
-
-  <section class="block reveal" id="rsvp">
-    <h2 class="title script glow" data-t="rsvpTitle">Келесизби?</h2>
-    <p class="muted" data-t="rsvpText">Жообуңузду алдын ала билдирип коюңуз</p>
-    <form id="rsvp-form" novalidate>
-      <label class="field" id="name-field"><span data-t="fName">Аты-жөнүңүз</span><input name="name" autocomplete="name" maxlength="60" required></label>
-      <fieldset class="choice">
-        <legend class="sr" data-t="fAttend">Келесизби?</legend>
-        <label><input type="radio" name="attend" value="yes" checked><span data-t="yes">Келем</span></label>
-        <label><input type="radio" name="attend" value="no"><span data-t="no">Келе албайм</span></label>
-      </fieldset>
-      <label class="field" id="guests-field"><span data-t="fGuests">Канча киши болосуздар?</span>
-        <select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-      </label>
-      <label class="field"><span data-t="fWish">Каалооңуз (милдеттүү эмес)</span><textarea name="wish" rows="3" maxlength="300"></textarea></label>
-      <button type="submit" class="btn btn-gold" id="rsvp-submit" data-t="send">Жөнөтүү</button>
-      <p class="note" id="form-note" role="status"></p>
-    </form>
-    <div id="rsvp-success" class="success" hidden>
-      <p class="title script glow" id="thanks-title">Рахмат!</p>
-      <p class="muted" id="answer-echo"></p>
-      <button type="button" class="btn" id="change-btn" data-t="change">Жоопту өзгөртүү</button>
-    </div>
-  </section>
-
-  <footer class="block footer reveal">
-    <p class="title script glow" data-t="bye">Сиздерди чыдамсыздык менен күтөбүз!</p>
-    <p class="kicker"><span data-c="groom">Сыймык</span> &amp; <span data-c="bride">Эльнура</span></p>
+  <footer class="block footer">
+    <span class="bird f1"><svg width="26" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <span class="bird f2"><svg width="20" height="8" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <p class="title script glow reveal" data-t="bye">Сиздерди чыдамсыздык менен күтөбүз!</p>
+    <div class="mono-small reveal zoom script"><span class="mg">С</span><small>&amp;</small><span class="mb">Э</span></div>
+    <p class="kicker reveal"><span data-c="groom">Сыймык</span> &amp; <span data-c="bride">Эльнура</span> · <span id="foot-date">26.12.2026</span></p>
   </footer>
 </main>
 
