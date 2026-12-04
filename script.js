@@ -205,6 +205,8 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
     $$(".reveal, .words, .footer").forEach((el) => io.observe(el));
   } else { $$(".reveal, .words, .footer").forEach((el) => el.classList.add("in")); }
+  // имя «написано» — снимаем маску, чтобы свечение не обрезалось рамкой
+  $$(".write").forEach((el) => el.addEventListener("animationend", (e) => { if (e.animationName === "write") el.classList.add("done"); }));
 
   const cta = $("#cta");
   function updateCta() {
