@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сыймык &amp; Эльнура — Үйлөнүү той</title>
+<meta name="description" content="Сыймык &amp; Эльнура — үйлөнүү тойго чакыруу">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Сыймык &amp; Эльнура — Үйлөнүү той">
+<meta property="og:description" content="Сиздерди үйлөнүү тоюбузга чын жүрөктөн чакырабыз">
+<meta name="theme-color" content="#0d1412">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Marck+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=__V__">
+<script src="config.js?v=__V__"></script>
+</head>
+<body class="locked">
+<div class="dust" aria-hidden="true"></div>
+
+<div class="lang" role="group" aria-label="Тил / Язык">
+  <button type="button" data-lang="ru" aria-pressed="false">РУ</button>
+  <button type="button" data-lang="ky" aria-pressed="true">КЫ</button>
+</div>
+
+<button type="button" id="music-btn" class="music-btn" aria-label="Музыка" aria-pressed="false">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+</button>
+<audio id="music" loop preload="none"></audio>
+
+<!-- Обложка: басканда ачылат жана музыка башталат / Обложка: по нажатию открывается и включается музыка -->
+<section id="cover" class="cover">
+  <span class="bird" style="left:12%;top:16%"><svg width="30" height="12" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+  <span class="bird" style="left:74%;top:22%;animation-delay:-3s"><svg width="24" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+  <div class="cover-in">
+    <div class="monogram glow-box"><span class="script" id="mono-g">С</span><span class="script mono-amp">&amp;</span><span class="script" id="mono-b">Э</span></div>
+    <p class="kicker" data-t="coverKicker">Үйлөнүү тойго чакыруу</p>
+    <button type="button" id="open-btn" class="btn btn-gold" data-t="open">Чакырууну ачуу</button>
+  </div>
+</section>
+
+<main class="page">
+  <section class="hero">
+    <span class="bird" style="left:6%;top:7%"><svg width="28" height="11" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <span class="bird" style="left:80%;top:10%;animation-delay:-3s"><svg width="24" height="10" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <span class="bird" style="left:56%;top:4%;animation-delay:-5s"><svg width="20" height="8" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 9C8 1 15 2 20 9C25 2 32 1 40 9C32 6 25 7 20 13C15 7 8 6 0 9Z"/></svg></span>
+    <div class="arch reveal">
+      <div class="arch-in">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="15" cy="22" r="10"/><circle cx="25" cy="22" r="10"/><path d="M20 4l3 4-3 3-3-3z"/></svg>
+        <p class="kicker arch-kicker" data-t="wedding">Үйлөнүү той</p>
+        <h1 class="names">
+          <span class="name script glow" data-c="groom">Сыймык</span>
+          <span class="amp script">&amp;</span>
+          <span class="name script glow" data-c="bride">Эльнура</span>
+        </h1>
+        <p class="date" id="date-text">ДД · ММ · ГГГГ</p>
+        <p class="time" id="time-text">Саат 17:00</p>
+        <div class="countdown" id="countdown" hidden>
+          <div><b id="cd-d">00</b><span data-t="cdD">күн</span></div>
+          <div><b id="cd-h">00</b><span data-t="cdH">саат</span></div>
+          <div><b id="cd-m">00</b><span data-t="cdM">мүнөт</span></div>
+          <div><b id="cd-s">00</b><span data-t="cdS">секунд</span></div>
+        </div>
+        <p class="started" id="started" hidden data-t="started">Той башталды!</p>
+      </div>
+    </div>
+    <a href="#invite" class="scroll-hint" aria-label="Ылдый / Вниз"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
+  </section>
+
+  <section class="block reveal" id="invite">
+    <h2 class="title script glow" id="invite-title">Урматтуу коноктор!</h2>
+    <p class="lead" id="invite-text"></p>
+    <svg class="ornament" width="180" height="16" viewBox="0 0 200 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M4 8H86M114 8H196"/><path d="M100 2l5 6-5 6-5-6z"/></svg>
+  </section>
+
+  <section class="block reveal" id="place">
+    <p class="kicker" data-t="addr">Дарегибиз</p>
+    <h2 class="title script glow" data-c="venue">«Жетиген» рестораны</h2>
+    <p class="muted" id="place-sub" hidden></p>
+    <p class="when" id="when-text"></p>
+    <div class="actions">
+      <a class="btn" id="map-btn" target="_blank" rel="noopener" hidden data-t="map">Картадан көрүү</a>
+      <a class="btn" id="cal-btn" target="_blank" rel="noopener" hidden data-t="cal">Календарга кошуу</a>
+    </div>
+  </section>
+
+  <section class="block reveal" id="hosts">
+    <p class="kicker" data-t="hosts">Урматтоо менен той ээлери</p>
+    <h2 class="title script glow"><span data-c="hostFather">Жылдызбек</span> &amp; <span data-c="hostMother">Айдана</span></h2>
+  </section>
+
+  <section class="block reveal" id="rsvp">
+    <h2 class="title script glow" data-t="rsvpTitle">Келесизби?</h2>
+    <p class="muted" data-t="rsvpText">Жообуңузду алдын ала билдирип коюңуз</p>
+    <form id="rsvp-form" novalidate>
+      <label class="field" id="name-field"><span data-t="fName">Аты-жөнүңүз</span><input name="name" autocomplete="name" maxlength="60" required></label>
+      <fieldset class="choice">
+        <legend class="sr" data-t="fAttend">Келесизби?</legend>
+        <label><input type="radio" name="attend" value="yes" checked><span data-t="yes">Келем</span></label>
+        <label><input type="radio" name="attend" value="no"><span data-t="no">Келе албайм</span></label>
+      </fieldset>
+      <label class="field" id="guests-field"><span data-t="fGuests">Канча киши болосуздар?</span>
+        <select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      </label>
+      <label class="field"><span data-t="fWish">Каалооңуз (милдеттүү эмес)</span><textarea name="wish" rows="3" maxlength="300"></textarea></label>
+      <button type="submit" class="btn btn-gold" id="rsvp-submit" data-t="send">Жөнөтүү</button>
+      <p class="note" id="form-note" role="status"></p>
+    </form>
+    <div id="rsvp-success" class="success" hidden>
+      <p class="title script glow" id="thanks-title">Рахмат!</p>
+      <p class="muted" id="answer-echo"></p>
+      <button type="button" class="btn" id="change-btn" data-t="change">Жоопту өзгөртүү</button>
+    </div>
+  </section>
+
+  <footer class="block footer reveal">
+    <p class="title script glow" data-t="bye">Сиздерди чыдамсыздык менен күтөбүз!</p>
+    <p class="kicker"><span data-c="groom">Сыймык</span> &amp; <span data-c="bride">Эльнура</span></p>
+  </footer>
+</main>
+
+<script src="script.js?v=__V__"></script>
+</body>
+</html>
